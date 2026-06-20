@@ -1,0 +1,1808 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>面向非计算机专业学生的 AI 应用开发与产品化实训平台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #030915;
+      --panel: rgba(9, 24, 58, .68);
+      --panel-strong: rgba(15, 37, 86, .84);
+      --line: rgba(101, 170, 255, .34);
+      --line-hot: rgba(132, 91, 255, .78);
+      --text: #f4f8ff;
+      --muted: #aebee0;
+      --cyan: #22d8ff;
+      --blue: #2778ff;
+      --violet: #8b5cff;
+      --green: #35f2a7;
+      --gold: #ffc45a;
+      --orange: #ff8a4c;
+      --radius: 8px;
+      --shadow: 0 22px 80px rgba(0, 0, 0, .42);
+      font-family: "Inter", "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 17% 9%, rgba(36, 146, 255, .24), transparent 25%),
+        radial-gradient(circle at 78% 16%, rgba(131, 69, 255, .22), transparent 28%),
+        radial-gradient(circle at 64% 86%, rgba(35, 216, 255, .10), transparent 30%),
+        linear-gradient(145deg, #020611 0%, #061129 46%, #030711 100%);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      background-image:
+        linear-gradient(rgba(97, 176, 255, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(97, 176, 255, .045) 1px, transparent 1px);
+      background-size: 58px 58px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9), transparent 88%);
+    }
+
+    body::after {
+      background:
+        linear-gradient(115deg, transparent 0 42%, rgba(35, 216, 255, .08) 43%, transparent 45% 100%),
+        linear-gradient(24deg, transparent 0 63%, rgba(139, 92, 255, .08) 64%, transparent 66% 100%);
+      opacity: .6;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      width: min(1920px, 100%);
+      margin: 0 auto;
+      padding: 26px 30px 28px;
+    }
+
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .logo {
+      position: relative;
+      width: 76px;
+      height: 58px;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 0 22px rgba(46, 146, 255, .65));
+    }
+
+    .logo span {
+      position: absolute;
+      font-weight: 900;
+      font-size: 50px;
+      line-height: 1;
+      letter-spacing: 0;
+      background: linear-gradient(135deg, #25e1ff, #336fff 46%, #a04dff 74%, #ff66e8);
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 28px rgba(62, 158, 255, .32);
+    }
+
+    .logo span:last-child {
+      left: 36px;
+      transform: skew(-8deg);
+      filter: hue-rotate(34deg);
+    }
+
+    .brand h1 {
+      margin: 0 0 5px;
+      font-size: clamp(22px, 2vw, 34px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      margin: 0;
+      color: rgba(244, 248, 255, .84);
+      font-size: clamp(13px, 1vw, 17px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex: 0 0 auto;
+    }
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(244, 248, 255, .64);
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .lang-switch button {
+      border: 0;
+      color: inherit;
+      background: transparent;
+      padding: 9px 4px;
+      position: relative;
+    }
+
+    .lang-switch button.active {
+      color: var(--text);
+    }
+
+    .lang-switch button.active::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      bottom: 2px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 14px rgba(34, 216, 255, .85);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 7px 12px 7px 8px;
+      border: 1px solid rgba(116, 164, 255, .22);
+      border-radius: 999px;
+      background: rgba(7, 18, 41, .45);
+    }
+
+    .bot-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: radial-gradient(circle at 45% 35%, #e8f5ff 0 9%, #8db7ff 10% 16%, #16285e 17% 62%, #071226 63%);
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, .22), 0 0 24px rgba(68, 119, 255, .52);
+    }
+
+    .bot-avatar::before {
+      content: "";
+      width: 27px;
+      height: 17px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 28% 50%, #30f2ff 0 16%, transparent 18%),
+        radial-gradient(circle at 72% 50%, #30f2ff 0 16%, transparent 18%),
+        #06142d;
+      box-shadow: inset 0 0 10px rgba(57, 212, 255, .72), 0 0 10px rgba(57, 212, 255, .6);
+    }
+
+    .user-chip span {
+      font-size: 14px;
+      color: rgba(244, 248, 255, .88);
+      white-space: nowrap;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+      min-height: calc(100vh - 128px);
+      padding: 10px 0 24px;
+      border-left: 1px solid rgba(43, 139, 255, .20);
+      border-right: 1px solid rgba(43, 139, 255, .12);
+      background: linear-gradient(180deg, rgba(8, 21, 48, .58), rgba(3, 9, 21, .16));
+      clip-path: polygon(10% 0, 93% 0, 100% 4%, 100% 96%, 88% 100%, 10% 100%, 0 96%, 0 4%);
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 11px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      perspective: 850px;
+    }
+
+    .nav-btn {
+      --mx: 50%;
+      --my: 50%;
+      width: 100%;
+      height: 76px;
+      border: 1px solid rgba(64, 169, 255, .56);
+      color: rgba(232, 241, 255, .88);
+      text-align: left;
+      padding: 0 26px 0 32px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      overflow: hidden;
+      clip-path: polygon(10% 0, 92% 0, 100% 24%, 100% 76%, 91% 100%, 10% 100%, 0 77%, 0 23%);
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(94, 216, 255, .48), transparent 26%),
+        linear-gradient(135deg, rgba(30, 81, 162, .76), rgba(4, 25, 59, .88));
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .08),
+        inset 10px 0 20px rgba(51, 142, 255, .12),
+        0 12px 25px rgba(0, 0, 0, .25);
+      transform: rotateY(0deg) translateZ(0);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .nav-btn::before,
+    .nav-btn::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .nav-btn::before {
+      inset: 5px;
+      clip-path: inherit;
+      border: 1px solid rgba(126, 204, 255, .24);
+    }
+
+    .nav-btn::after {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
+      opacity: .55;
+    }
+
+    .nav-btn:hover {
+      transform: rotateY(-7deg) rotateX(3deg) translateX(5px);
+      border-color: rgba(127, 218, 255, .96);
+      box-shadow:
+        inset 0 0 28px rgba(55, 150, 255, .26),
+        0 0 28px rgba(55, 150, 255, .38),
+        0 18px 34px rgba(0, 0, 0, .36);
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      border-color: rgba(162, 111, 255, .95);
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .34), transparent 24%),
+        linear-gradient(135deg, rgba(86, 42, 210, .92), rgba(29, 118, 255, .86));
+      box-shadow:
+        inset 0 0 26px rgba(156, 85, 255, .4),
+        0 0 34px rgba(99, 98, 255, .70),
+        0 20px 40px rgba(0, 0, 0, .38);
+    }
+
+    .nav-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: #cfe7ff;
+      filter: drop-shadow(0 0 10px rgba(71, 169, 255, .82));
+    }
+
+    .nav-icon svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-label {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: .01em;
+    }
+
+    .main-frame {
+      min-width: 0;
+      min-height: calc(100vh - 128px);
+      padding: 20px;
+      border: 1px solid rgba(116, 164, 255, .34);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(11, 29, 66, .74), rgba(3, 10, 25, .62));
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 32% 0%, rgba(28, 145, 255, .18), transparent 34%),
+        linear-gradient(90deg, rgba(255, 255, 255, .04), transparent 12% 88%, rgba(255, 255, 255, .03));
+      pointer-events: none;
+    }
+
+    .view {
+      position: relative;
+      display: none;
+      animation: viewIn .34s ease both;
+    }
+
+    .view.active { display: block; }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(12px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 430px;
+      gap: 18px;
+    }
+
+    .hero {
+      min-height: 330px;
+      padding: 52px 46px 0;
+      overflow: hidden;
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid rgba(71, 145, 255, .36);
+      background:
+        radial-gradient(circle at 76% 42%, rgba(46, 123, 255, .34), transparent 25%),
+        linear-gradient(125deg, rgba(12, 42, 101, .86), rgba(5, 18, 53, .82) 50%, rgba(10, 28, 82, .72));
+      box-shadow: inset 0 0 38px rgba(62, 143, 255, .12), 0 18px 45px rgba(0, 0, 0, .28);
+    }
+
+    .hero h2 {
+      max-width: 690px;
+      margin: 0 0 12px;
+      font-size: clamp(34px, 3.2vw, 48px);
+      line-height: 1.12;
+      letter-spacing: 0;
+      text-shadow: 0 0 20px rgba(71, 169, 255, .35);
+    }
+
+    .hero p {
+      max-width: 700px;
+      margin: 0 0 30px;
+      color: rgba(239, 246, 255, .86);
+      font-size: 17px;
+    }
+
+    .primary-btn,
+    .small-btn {
+      border: 1px solid rgba(134, 193, 255, .30);
+      color: #fff;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(139, 92, 255, .95), rgba(35, 123, 255, .94));
+      box-shadow: 0 0 24px rgba(88, 120, 255, .44), inset 0 0 16px rgba(255, 255, 255, .12);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .primary-btn {
+      padding: 14px 25px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .small-btn {
+      min-height: 40px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .primary-btn:hover,
+    .small-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(67, 189, 255, .50), inset 0 0 18px rgba(255, 255, 255, .16);
+    }
+
+    .hero-visual {
+      position: absolute;
+      right: 30px;
+      top: 22px;
+      width: 410px;
+      height: 292px;
+    }
+
+    .orbit {
+      position: absolute;
+      inset: 84px 20px 20px;
+      border: 2px solid rgba(80, 166, 255, .36);
+      border-radius: 50%;
+      transform: rotateX(66deg) rotateZ(-16deg);
+      box-shadow: 0 0 30px rgba(72, 131, 255, .34);
+    }
+
+    .orbit:nth-child(2) {
+      inset: 104px 45px 44px;
+      border-color: rgba(167, 100, 255, .38);
+      transform: rotateX(64deg) rotateZ(20deg);
+    }
+
+    .cube {
+      position: absolute;
+      right: 100px;
+      top: 74px;
+      width: 150px;
+      height: 150px;
+      display: grid;
+      place-items: center;
+      font-size: 58px;
+      font-weight: 900;
+      color: rgba(232, 247, 255, .94);
+      border: 1px solid rgba(88, 198, 255, .75);
+      border-radius: 16px;
+      background:
+        linear-gradient(145deg, rgba(64, 212, 255, .20), rgba(92, 78, 255, .30)),
+        rgba(11, 44, 104, .74);
+      box-shadow:
+        inset 0 0 48px rgba(69, 212, 255, .30),
+        0 0 50px rgba(67, 130, 255, .55);
+      transform: rotateX(58deg) rotateZ(-32deg) skewX(8deg);
+      animation: floatCube 4.2s ease-in-out infinite;
+    }
+
+    @keyframes floatCube {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -13px; }
+    }
+
+    .tag {
+      position: absolute;
+      min-width: 95px;
+      padding: 9px 12px;
+      border: 1px solid rgba(128, 196, 255, .34);
+      border-radius: 10px;
+      background: rgba(10, 26, 62, .76);
+      box-shadow: 0 0 22px rgba(52, 143, 255, .24);
+      font-size: 12px;
+      line-height: 1.15;
+      text-align: center;
+      color: #dff2ff;
+    }
+
+    .tag b { display: block; color: #fff; font-size: 14px; }
+    .tag.one { left: 36px; top: 108px; }
+    .tag.two { right: 0; top: 154px; }
+    .tag.three { left: 120px; bottom: 14px; }
+
+    .stats {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid rgba(85, 150, 255, .22);
+      border-radius: var(--radius);
+      background: rgba(9, 27, 66, .66);
+      overflow: hidden;
+    }
+
+    .stat {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 14px 20px;
+      border-right: 1px solid rgba(122, 166, 255, .13);
+    }
+
+    .stat:last-child { border-right: 0; }
+    .stat i { font-style: normal; font-size: 28px; filter: drop-shadow(0 0 12px rgba(40, 174, 255, .9)); }
+    .stat strong { display: block; font-size: 21px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .right-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .feature-panel,
+    .progress-panel,
+    .glass-card,
+    .module-card,
+    .case-card,
+    .section-card {
+      border: 1px solid rgba(113, 167, 255, .28);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: inset 0 0 26px rgba(76, 151, 255, .10), 0 16px 34px rgba(0, 0, 0, .24);
+      backdrop-filter: blur(16px);
+    }
+
+    .feature-panel {
+      min-height: 210px;
+      padding: 28px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-panel h3 {
+      margin: 0 0 17px;
+      font-size: 24px;
+    }
+
+    .feature-panel p {
+      width: 58%;
+      margin: 0 0 22px;
+      color: rgba(230, 241, 255, .84);
+      line-height: 1.8;
+    }
+
+    .badge {
+      position: absolute;
+      right: 18px;
+      top: 16px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      color: white;
+      background: linear-gradient(135deg, #9c5cff, #e35cff);
+      box-shadow: 0 0 20px rgba(156, 92, 255, .55);
+    }
+
+    .panel-robot,
+    .panel-trophy {
+      position: absolute;
+      right: 22px;
+      bottom: 8px;
+      width: 148px;
+      height: 148px;
+    }
+
+    .panel-robot::before {
+      content: "";
+      position: absolute;
+      left: 31px;
+      top: 10px;
+      width: 88px;
+      height: 76px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 32% 46%, #35e4ff 0 8%, transparent 10%),
+        radial-gradient(circle at 68% 46%, #35e4ff 0 8%, transparent 10%),
+        linear-gradient(145deg, #f3f8ff, #8798e8 45%, #233982 46%);
+      box-shadow: inset 0 -14px 20px rgba(11, 21, 61, .42), 0 0 30px rgba(79, 152, 255, .62);
+    }
+
+    .panel-robot::after {
+      content: "";
+      position: absolute;
+      left: 44px;
+      top: 87px;
+      width: 65px;
+      height: 54px;
+      border-radius: 26px 26px 18px 18px;
+      background: linear-gradient(145deg, #eaf4ff, #6e85e4);
+      box-shadow: inset 0 -12px 18px rgba(28, 39, 107, .44);
+    }
+
+    .showcase {
+      background:
+        radial-gradient(circle at 86% 48%, rgba(255, 176, 67, .24), transparent 31%),
+        linear-gradient(145deg, rgba(83, 51, 22, .78), rgba(12, 18, 31, .82));
+      border-color: rgba(255, 181, 85, .28);
+    }
+
+    .showcase .badge {
+      background: linear-gradient(135deg, #ffba4d, #fb6753);
+      box-shadow: 0 0 20px rgba(255, 160, 66, .55);
+    }
+
+    .panel-trophy::before {
+      content: "★";
+      position: absolute;
+      inset: 4px 14px 42px;
+      display: grid;
+      place-items: center;
+      font-size: 112px;
+      color: #ffd36c;
+      text-shadow: 0 0 26px rgba(255, 195, 79, .95);
+    }
+
+    .panel-trophy::after {
+      content: "";
+      position: absolute;
+      left: 38px;
+      right: 38px;
+      bottom: 15px;
+      height: 22px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #8d5d2c, #ffbd5d);
+      box-shadow: 0 0 22px rgba(255, 184, 76, .44);
+    }
+
+    .progress-panel {
+      padding: 24px 25px;
+      min-height: 195px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .panel-head h3,
+    .section-title h3 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .link-btn {
+      border: 0;
+      color: #66b8ff;
+      background: transparent;
+      font-weight: 800;
+    }
+
+    .progress-body {
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    .ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--cyan) 0deg, var(--violet) 245deg, rgba(67, 97, 159, .30) 246deg);
+      box-shadow: 0 0 28px rgba(95, 113, 255, .38);
+      position: relative;
+    }
+
+    .ring::before {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border-radius: 50%;
+      background: #091731;
+      box-shadow: inset 0 0 20px rgba(85, 166, 255, .18);
+    }
+
+    .ring span {
+      position: relative;
+      display: grid;
+      text-align: center;
+      font-weight: 900;
+      font-size: 29px;
+    }
+
+    .ring small {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .progress-list {
+      display: grid;
+      gap: 12px;
+      color: var(--muted);
+    }
+
+    .progress-list div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(119, 165, 255, .14);
+      padding-bottom: 8px;
+    }
+
+    .progress-list strong { color: #fff; }
+    .progress-note { margin-top: 14px; color: var(--muted); }
+    .progress-note b { color: var(--green); font-size: 20px; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .module-card {
+      min-height: 350px;
+      padding: 22px 24px 20px;
+      overflow: hidden;
+      position: relative;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .module-card:hover,
+    .case-card:hover,
+    .section-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(92, 211, 255, .62);
+      box-shadow: inset 0 0 26px rgba(76, 151, 255, .14), 0 22px 38px rgba(0, 0, 0, .28), 0 0 24px rgba(43, 159, 255, .18);
+    }
+
+    .card-art {
+      height: 145px;
+      margin: -4px -4px 22px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(93, 170, 255, .18);
+      background:
+        radial-gradient(circle at 50% 38%, rgba(74, 179, 255, .38), transparent 28%),
+        linear-gradient(145deg, rgba(16, 49, 110, .88), rgba(6, 16, 40, .62));
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .art-road::before,
+    .art-tool::before,
+    .art-video::before,
+    .art-task::before,
+    .art-cube::before {
+      content: "";
+      position: absolute;
+      filter: drop-shadow(0 0 18px rgba(69, 167, 255, .75));
+    }
+
+    .art-road::before {
+      width: 150px;
+      height: 78px;
+      border: 9px solid transparent;
+      border-top-color: #42e0ff;
+      border-left-color: #7e62ff;
+      border-radius: 55%;
+      transform: rotate(-21deg);
+    }
+
+    .art-road::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 50px -28px 0 var(--cyan), 92px 23px 0 var(--violet), -35px 20px 0 var(--cyan);
+    }
+
+    .art-tool::before {
+      width: 125px;
+      height: 78px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #466dd9, #17275c);
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, .12);
+    }
+
+    .art-tool::after {
+      content: "AI";
+      font-size: 44px;
+      font-weight: 900;
+      color: rgba(238, 246, 255, .72);
+      z-index: 1;
+    }
+
+    .art-video::before {
+      width: 156px;
+      height: 88px;
+      border-radius: 14px;
+      border: 2px solid rgba(96, 172, 255, .65);
+      background: rgba(16, 36, 83, .76);
+    }
+
+    .art-video::after {
+      content: "";
+      border-left: 26px solid #fff;
+      border-top: 17px solid transparent;
+      border-bottom: 17px solid transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, .7));
+      z-index: 1;
+    }
+
+    .art-task::before {
+      width: 118px;
+      height: 96px;
+      border-radius: 14px;
+      background:
+        linear-gradient(#46cfff 0 0) 22px 20px / 18px 4px no-repeat,
+        linear-gradient(#46cfff 0 0) 22px 45px / 18px 4px no-repeat,
+        linear-gradient(#46cfff 0 0) 22px 70px / 18px 4px no-repeat,
+        linear-gradient(145deg, #315cbd, #111f4c);
+    }
+
+    .art-task::after {
+      content: "";
+      width: 62px;
+      height: 10px;
+      border-radius: 8px;
+      background: #dce9ff;
+      transform: rotate(-43deg) translate(35px, 28px);
+      box-shadow: 0 11px 0 #62a9ff;
+      z-index: 1;
+    }
+
+    .art-cube::before {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(145deg, #5fe8ff, #5367ff);
+      box-shadow: 52px 0 0 #405be8, 26px 44px 0 #875eff, 78px 44px 0 #697bff, 0 88px 0 #263f9a, 52px 88px 0 #435df0;
+      transform: rotateX(55deg) rotateZ(45deg);
+    }
+
+    .module-card h3,
+    .case-card h3,
+    .section-card h3 {
+      margin: 0 0 8px;
+      font-size: 25px;
+    }
+
+    .module-card p,
+    .case-card p,
+    .section-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .cases {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(72, 146, 255, .22);
+      background: rgba(4, 16, 39, .48);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 6px 4px 14px;
+    }
+
+    .section-title h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+    }
+
+    .section-title h3::before {
+      content: "";
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      transform: rotate(45deg);
+      box-shadow: 0 0 18px rgba(96, 173, 255, .76);
+    }
+
+    .case-row {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.05fr;
+      gap: 12px;
+    }
+
+    .case-card {
+      min-height: 172px;
+      padding: 17px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .case-card::after {
+      content: "";
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      width: 170px;
+      height: 95px;
+      border-radius: 8px;
+      opacity: .78;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .78) 0 0) 22px 26px / 60px 8px no-repeat,
+        linear-gradient(90deg, rgba(77, 158, 255, .8) 0 0) 22px 48px / 96px 7px no-repeat,
+        linear-gradient(90deg, rgba(152, 102, 255, .8) 0 0) 22px 70px / 72px 7px no-repeat,
+        linear-gradient(145deg, rgba(71, 140, 255, .32), rgba(255, 255, 255, .10));
+      border: 1px solid rgba(148, 194, 255, .22);
+      box-shadow: 0 0 24px rgba(78, 148, 255, .18);
+    }
+
+    .case-card.map::after {
+      background:
+        radial-gradient(circle at 20% 54%, #ffad64 0 5px, transparent 6px),
+        radial-gradient(circle at 46% 42%, #63ddff 0 5px, transparent 6px),
+        radial-gradient(circle at 70% 58%, #ab7dff 0 5px, transparent 6px),
+        linear-gradient(25deg, transparent 48%, rgba(83, 181, 255, .74) 49% 51%, transparent 52%),
+        linear-gradient(145deg, rgba(48, 107, 193, .32), rgba(255, 255, 255, .08));
+    }
+
+    .case-card.dashboard::after {
+      background:
+        conic-gradient(from 90deg, #6e72ff, #42dfff, #ffc45a, #6e72ff) 92px 20px / 54px 54px no-repeat,
+        linear-gradient(90deg, rgba(255, 255, 255, .62) 0 0) 18px 22px / 55px 7px no-repeat,
+        linear-gradient(90deg, rgba(66, 223, 255, .62) 0 0) 18px 45px / 72px 7px no-repeat,
+        linear-gradient(90deg, rgba(255, 196, 90, .62) 0 0) 18px 68px / 42px 7px no-repeat,
+        linear-gradient(145deg, rgba(71, 140, 255, .28), rgba(255, 255, 255, .08));
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 10px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(139, 92, 255, .95), rgba(41, 139, 255, .75));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .content-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 20px 20px;
+      margin-bottom: 16px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(91, 165, 255, .24);
+      background:
+        radial-gradient(circle at 88% 28%, rgba(34, 216, 255, .16), transparent 24%),
+        linear-gradient(135deg, rgba(16, 39, 91, .74), rgba(4, 14, 34, .70));
+    }
+
+    .content-head h2 {
+      margin: 0 0 9px;
+      font-size: clamp(28px, 2.3vw, 42px);
+    }
+
+    .content-head p {
+      margin: 0;
+      max-width: 780px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .content-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: #dff7ff;
+      background: rgba(33, 147, 255, .14);
+      border: 1px solid rgba(80, 189, 255, .26);
+      white-space: nowrap;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .section-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .section-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .section-card {
+      min-height: 190px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-card::before {
+      content: "";
+      position: absolute;
+      right: -34px;
+      top: -34px;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(51, 203, 255, .24), transparent 64%);
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 13px 0 18px;
+    }
+
+    .meta-line span {
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: #cfe3ff;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .10);
+      font-size: 12px;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .step-card {
+      min-height: 260px;
+      padding-top: 46px;
+    }
+
+    .step-index {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #001225;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--cyan), #fff);
+      box-shadow: 0 0 22px rgba(46, 216, 255, .6);
+    }
+
+    .task-status {
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .assistant-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr);
+      gap: 16px;
+    }
+
+    .chat-panel {
+      min-height: 560px;
+      padding: 22px;
+    }
+
+    .chat-messages {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      line-height: 1.7;
+      border: 1px solid rgba(133, 184, 255, .18);
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .bubble.ai {
+      background: linear-gradient(135deg, rgba(36, 113, 255, .22), rgba(139, 92, 255, .16));
+    }
+
+    .bubble.me {
+      justify-self: end;
+      background: rgba(41, 210, 255, .12);
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(92, 174, 255, .28);
+      background: rgba(2, 10, 25, .72);
+    }
+
+    .chat-input input {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      background: transparent;
+      padding: 0 8px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filters select,
+    .filters input {
+      min-height: 42px;
+      color: var(--text);
+      border: 1px solid rgba(91, 165, 255, .28);
+      border-radius: var(--radius);
+      background: rgba(5, 18, 43, .75);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .upload-drop {
+      min-height: 170px;
+      border: 1px dashed rgba(92, 211, 255, .48);
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(39, 120, 255, .08);
+    }
+
+    .toast {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      z-index: 30;
+      max-width: 360px;
+      padding: 13px 16px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(91, 229, 255, .42);
+      color: #eefaff;
+      background: rgba(6, 20, 47, .92);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, .38), 0 0 24px rgba(70, 171, 255, .28);
+      transform: translateY(22px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 1500px) {
+      .workspace { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
+      .home-grid { grid-template-columns: minmax(0, 1fr); }
+      .right-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .feature-panel p { width: 70%; }
+      .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .quick-grid .module-card:nth-child(n + 4) { min-height: 275px; }
+      .timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .section-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 1100px) {
+      .app-shell { padding: 18px; }
+      .topbar { height: auto; align-items: flex-start; flex-direction: column; }
+      .top-actions { width: 100%; justify-content: space-between; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        top: 0;
+        min-height: 0;
+        padding: 8px;
+        clip-path: none;
+        border-radius: 16px;
+      }
+      .nav-list {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 8px;
+      }
+      .nav-btn {
+        width: 220px;
+        flex: 0 0 220px;
+      }
+      .main-frame { min-height: auto; }
+      .hero-visual { opacity: .55; right: -35px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .right-stack { grid-template-columns: 1fr; }
+      .case-row, .section-grid, .section-grid.two, .section-grid.four { grid-template-columns: 1fr; }
+      .assistant-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .brand h1 { white-space: normal; font-size: 22px; }
+      .brand p { white-space: normal; }
+      .top-actions { align-items: flex-start; flex-direction: column; }
+      .hero { min-height: 470px; padding: 30px 24px 0; }
+      .hero-visual { top: 160px; left: 50%; right: auto; transform: translateX(-50%) scale(.8); }
+      .stats { left: 14px; right: 14px; grid-template-columns: 1fr; }
+      .stat { min-height: 58px; }
+      .quick-grid { grid-template-columns: 1fr; }
+      .progress-body { grid-template-columns: 1fr; }
+      .content-head { flex-direction: column; }
+      .timeline { grid-template-columns: 1fr; }
+      .main-frame { padding: 12px; }
+      .feature-panel p { width: 100%; }
+      .panel-robot, .panel-trophy { opacity: .35; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span>A</span><span>I</span></div>
+        <div>
+          <h1 data-i18n="platformTitle">面向非计算机专业学生的 AI 应用开发与产品化实训平台</h1>
+          <p data-i18n="platformSubtitle">AI Application Development & Productization Training Platform for Non-CS Students</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="lang-switch" aria-label="Language">
+          <button class="active" data-lang="zh">中文</button><span>|</span>
+          <button data-lang="en">EN</button><span>|</span>
+          <button data-lang="fr">FR</button><span>|</span>
+          <button data-lang="es">ES</button>
+        </div>
+        <div class="user-chip">
+          <div class="bot-avatar" aria-hidden="true"></div>
+          <span data-i18n="welcome">欢迎回来，同学</span>
+          <span>⌄</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <ul class="nav-list" id="navList"></ul>
+      </aside>
+
+      <main class="main-frame">
+        <section class="view active" data-view="home"></section>
+        <section class="view" data-view="path"></section>
+        <section class="view" data-view="articles"></section>
+        <section class="view" data-view="videos"></section>
+        <section class="view" data-view="prompts"></section>
+        <section class="view" data-view="tasks"></section>
+        <section class="view" data-view="cases"></section>
+        <section class="view" data-view="showcase"></section>
+        <section class="view" data-view="assistant"></section>
+        <section class="view" data-view="intl"></section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const icons = {
+      home: '<svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+      path: '<svg viewBox="0 0 24 24"><path d="M6 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M18 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M6 12V8a2 2 0 0 1 2-2h7"/><path d="M9 18h7a2 2 0 0 0 2-2v-4"/></svg>',
+      articles: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 5.5v16"/><path d="M9 7h6"/><path d="M9 11h7"/></svg>',
+      videos: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg>',
+      prompts: '<svg viewBox="0 0 24 24"><path d="M12 3v3"/><path d="M19 8l-2 2"/><path d="M5 8l2 2"/><rect x="5" y="10" width="14" height="9" rx="2"/><path d="M9 14h.01"/><path d="M15 14h.01"/><path d="M10 17h4"/></svg>',
+      tasks: '<svg viewBox="0 0 24 24"><path d="M9 6h6l1 2h4v11H4V8h4Z"/><path d="m9 14 2 2 4-4"/></svg>',
+      cases: '<svg viewBox="0 0 24 24"><path d="m12 2 8 4v12l-8 4-8-4V6Z"/><path d="M12 22V10"/><path d="m4 6 8 4 8-4"/></svg>',
+      showcase: '<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg>',
+      assistant: '<svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 4v4"/><path d="M8 13h.01"/><path d="M16 13h.01"/><path d="M9 18v2"/><path d="M15 18v2"/></svg>',
+      intl: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>'
+    };
+
+    const dict = {
+      zh: {
+        platformTitle: '面向非计算机专业学生的 AI 应用开发与产品化实训平台',
+        platformSubtitle: 'AI Application Development & Productization Training Platform for Non-CS Students',
+        welcome: '欢迎回来，同学',
+        nav: ['首页', '学习路径', '图文教程', '视频课程', '提示词模板', '实训任务', '案例应用', '作品展示', 'AI 助手', '国际学生'],
+        heroTitle: '不会写代码，也能用自然语言开发 AI 应用',
+        heroSub: 'Build AI applications with natural language, even without coding experience.',
+        heroCta: '开启你的 AI 创造之旅',
+        stats: ['学习者', '实训任务', '优秀作品', '学习满意度'],
+        labels: ['自然语言', '创意想法', '应用落地'],
+        quick: [
+          ['学习路径', '系统化学习路线，从入门到应用落地', '查看路径'],
+          ['AI 工具箱', '精选实用 AI 工具，提升效率与创造力', '立即使用'],
+          ['视频课程', '系统视频教学，名师带你项目实战', '开始学习'],
+          ['实训任务', '真实场景任务驱动，边学边练，学以致用', '进入任务'],
+          ['案例应用库', '丰富行业案例解析，学习最佳实践', '浏览案例']
+        ],
+        tutor: ['AI问答智能体 / AI Tutor', '你的学习助手，24/7 随时陪伴<br>答疑解惑，提供个性化学习建议', '立即对话'],
+        show: ['学院产品展示 / Showcase', '优秀学员作品展示<br>激发灵感，收获成长', '进入展厅'],
+        progress: ['我的学习进度', '查看详情', '学习进度', '已完成任务', '视频课程', '学习时长', '继续加油，你已超过', '的同学！'],
+        casesTitle: '优秀案例',
+        viewCase: '查看案例',
+        cases: [
+          ['HR 人力资源', '智能简历筛选助手', '基于自然语言处理的简历解析与候选人匹配系统'],
+          ['跨文化管理', '跨文化沟通顾问', '提供跨文化场景建议与沟通策略的智能助手'],
+          ['工作分析', '岗位分析智能助手', '自动生成岗位说明书与胜任力模型，提升组织管理效率']
+        ]
+      },
+      en: {
+        platformTitle: 'AI Application Development & Productization Training Platform for Non-CS Students',
+        platformSubtitle: 'Build, test, deploy and present AI products with natural language workflows',
+        welcome: 'Welcome back, student',
+        nav: ['Home', 'Learning Path', 'Articles', 'Video Courses', 'Prompt Templates', 'Training Tasks', 'Case Library', 'Showcase', 'AI Assistant', 'International'],
+        heroTitle: 'Build AI apps with natural language, even without coding',
+        heroSub: 'A productization training platform for turning domain knowledge and business scenarios into runnable AI applications.',
+        heroCta: 'Start Your AI Creation Journey',
+        stats: ['Learners', 'Training Tasks', 'Featured Works', 'Satisfaction'],
+        labels: ['Natural Language', 'Idea', 'Application'],
+        quick: [
+          ['Learning Path', 'A structured route from AI basics to product launch', 'View Path'],
+          ['AI Toolkit', 'Useful tools for faster creation and iteration', 'Use Now'],
+          ['Video Courses', 'Project-based lessons with guided practice', 'Start Learning'],
+          ['Training Tasks', 'Scenario-driven challenges for hands-on growth', 'Enter Tasks'],
+          ['Case Library', 'Industry examples and best practices', 'Browse Cases']
+        ],
+        tutor: ['AI Tutor', 'Your 24/7 learning companion<br>Ask questions and get personalized guidance', 'Chat Now'],
+        show: ['Academy Showcase', 'Featured student products<br>Find inspiration and grow through examples', 'Enter Gallery'],
+        progress: ['My Learning Progress', 'Details', 'Progress', 'Completed Tasks', 'Video Courses', 'Study Time', 'Keep going, you are ahead of', 'of classmates!'],
+        casesTitle: 'Featured Cases',
+        viewCase: 'View Case',
+        cases: [
+          ['HR', 'Smart Resume Screening Assistant', 'NLP-based resume parsing and candidate matching system'],
+          ['Cross-cultural Management', 'Cross-cultural Communication Advisor', 'AI guidance for communication scenarios and strategies'],
+          ['Work Analysis', 'Job Analysis Assistant', 'Generates job descriptions and competency models automatically']
+        ]
+      },
+      fr: {
+        platformTitle: 'Plateforme de formation au développement et à la productisation d’applications IA',
+        platformSubtitle: 'Pour les étudiants non informaticiens',
+        welcome: 'Bon retour, étudiant',
+        nav: ['Accueil', 'Parcours', 'Tutoriels', 'Vidéos', 'Prompts', 'Missions', 'Cas', 'Vitrine', 'Assistant IA', 'International'],
+        heroTitle: 'Créez des applications IA en langage naturel, sans coder',
+        heroSub: 'Transformez les connaissances métiers en produits IA exécutables, présentables et évolutifs.',
+        heroCta: 'Commencer le parcours IA',
+        stats: ['Apprenants', 'Missions', 'Projets', 'Satisfaction'],
+        labels: ['Langage naturel', 'Idée', 'Application'],
+        quick: [
+          ['Parcours', 'Une progression structurée de l’idée au déploiement', 'Voir'],
+          ['Boîte à outils IA', 'Outils utiles pour créer et itérer plus vite', 'Utiliser'],
+          ['Vidéos', 'Cours guidés par projets', 'Apprendre'],
+          ['Missions', 'Défis pratiques basés sur des scénarios', 'Démarrer'],
+          ['Bibliothèque de cas', 'Exemples sectoriels et bonnes pratiques', 'Explorer']
+        ],
+        tutor: ['Tuteur IA', 'Votre compagnon 24/7<br>Réponses et conseils personnalisés', 'Dialoguer'],
+        show: ['Vitrine de l’académie', 'Produits d’étudiants remarquables<br>Inspiration et progression', 'Entrer'],
+        progress: ['Ma progression', 'Détails', 'Progression', 'Missions terminées', 'Cours vidéo', 'Temps d’étude', 'Continuez, vous dépassez', 'des étudiants !'],
+        casesTitle: 'Cas remarquables',
+        viewCase: 'Voir le cas',
+        cases: [
+          ['RH', 'Assistant de sélection de CV', 'Analyse de CV et correspondance candidats par NLP'],
+          ['Management interculturel', 'Conseiller de communication interculturelle', 'Recommandations pour les contextes interculturels'],
+          ['Analyse du travail', 'Assistant d’analyse de poste', 'Descriptions de poste et modèles de compétences']
+        ]
+      },
+      es: {
+        platformTitle: 'Plataforma de formación para desarrollo y productización de aplicaciones de IA',
+        platformSubtitle: 'Para estudiantes sin formación en informática',
+        welcome: 'Bienvenido de nuevo',
+        nav: ['Inicio', 'Ruta', 'Tutoriales', 'Vídeos', 'Prompts', 'Tareas', 'Casos', 'Galería', 'Asistente IA', 'Internacional'],
+        heroTitle: 'Crea aplicaciones de IA con lenguaje natural, incluso sin programar',
+        heroSub: 'Convierte conocimiento profesional y escenarios reales en productos de IA ejecutables y presentables.',
+        heroCta: 'Inicia tu viaje creativo de IA',
+        stats: ['Estudiantes', 'Tareas', 'Proyectos', 'Satisfacción'],
+        labels: ['Lenguaje natural', 'Idea', 'Aplicación'],
+        quick: [
+          ['Ruta de aprendizaje', 'De fundamentos de IA a lanzamiento de producto', 'Ver ruta'],
+          ['Caja de herramientas IA', 'Herramientas prácticas para crear mejor', 'Usar'],
+          ['Cursos en vídeo', 'Clases guiadas con proyectos reales', 'Aprender'],
+          ['Tareas prácticas', 'Retos por escenarios para practicar', 'Entrar'],
+          ['Biblioteca de casos', 'Ejemplos sectoriales y mejores prácticas', 'Explorar']
+        ],
+        tutor: ['Tutor IA', 'Tu compañero 24/7<br>Preguntas y orientación personalizada', 'Chatear'],
+        show: ['Showcase académico', 'Productos destacados de estudiantes<br>Inspírate y crece', 'Entrar'],
+        progress: ['Mi progreso', 'Detalles', 'Progreso', 'Tareas completadas', 'Cursos de vídeo', 'Horas de estudio', 'Sigue así, superas al', 'de tus compañeros!'],
+        casesTitle: 'Casos destacados',
+        viewCase: 'Ver caso',
+        cases: [
+          ['RR. HH.', 'Asistente de selección de currículos', 'Análisis de CV y emparejamiento de candidatos con NLP'],
+          ['Gestión intercultural', 'Asesor de comunicación intercultural', 'Estrategias para escenarios interculturales'],
+          ['Análisis laboral', 'Asistente de análisis de puestos', 'Genera descripciones de puestos y modelos de competencias']
+        ]
+      }
+    };
+
+    const navKeys = ['home', 'path', 'articles', 'videos', 'prompts', 'tasks', 'cases', 'showcase', 'assistant', 'intl'];
+    let currentLang = 'zh';
+    let currentView = 'home';
+
+    function t(key) { return dict[currentLang][key]; }
+
+    function renderNav() {
+      const navList = document.querySelector('#navList');
+      navList.innerHTML = navKeys.map((key, index) => `
+        <li>
+          <button class="nav-btn ${key === currentView ? 'active' : ''}" data-target="${key}">
+            <span class="nav-icon">${icons[key]}</span>
+            <span class="nav-label">${t('nav')[index]}</span>
+          </button>
+        </li>
+      `).join('');
+
+      navList.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('mousemove', updateSpotlight);
+        btn.addEventListener('click', () => switchView(btn.dataset.target));
+      });
+    }
+
+    function updateSpotlight(event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+      event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    }
+
+    function renderHome() {
+      const home = document.querySelector('[data-view="home"]');
+      const q = t('quick');
+      const cases = t('cases');
+      home.innerHTML = `
+        <div class="home-grid">
+          <div>
+            <section class="hero">
+              <h2>${t('heroTitle')}</h2>
+              <p>${t('heroSub')}</p>
+              <button class="primary-btn" data-go="path">${t('heroCta')} →</button>
+              <div class="hero-visual" aria-hidden="true">
+                <div class="orbit"></div><div class="orbit"></div>
+                <div class="cube">AI</div>
+                <div class="tag one"><b>${t('labels')[0]}</b>Natural Language</div>
+                <div class="tag two"><b>${t('labels')[2]}</b>Application</div>
+                <div class="tag three"><b>${t('labels')[1]}</b>Idea</div>
+              </div>
+              <div class="stats">
+                <div class="stat"><i>◈</i><div><strong>12,856+</strong><span>${t('stats')[0]}</span></div></div>
+                <div class="stat"><i>▣</i><div><strong>368+</strong><span>${t('stats')[1]}</span></div></div>
+                <div class="stat"><i>✦</i><div><strong>1,245+</strong><span>${t('stats')[2]}</span></div></div>
+                <div class="stat"><i>◆</i><div><strong>98.6%</strong><span>${t('stats')[3]}</span></div></div>
+              </div>
+            </section>
+            <div class="quick-grid">
+              ${q.map((item, i) => `
+                <article class="module-card">
+                  <div class="card-art ${['art-road', 'art-tool', 'art-video', 'art-task', 'art-cube'][i]}"></div>
+                  <h3>${item[0]}</h3>
+                  <p>${item[1]}</p>
+                  <button class="small-btn" data-go="${['path', 'prompts', 'videos', 'tasks', 'cases'][i]}">${item[2]} →</button>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+          <aside class="right-stack">
+            <section class="feature-panel">
+              <span class="badge">推荐</span>
+              <h3>${t('tutor')[0]}</h3>
+              <p>${t('tutor')[1]}</p>
+              <button class="small-btn" data-go="assistant">${t('tutor')[2]} →</button>
+              <div class="panel-robot"></div>
+            </section>
+            <section class="feature-panel showcase">
+              <span class="badge">热门</span>
+              <h3>${t('show')[0]}</h3>
+              <p>${t('show')[1]}</p>
+              <button class="small-btn" data-go="showcase">${t('show')[2]} →</button>
+              <div class="panel-trophy"></div>
+            </section>
+            <section class="progress-panel">
+              <div class="panel-head"><h3>${t('progress')[0]}</h3><button class="link-btn">${t('progress')[1]} →</button></div>
+              <div class="progress-body">
+                <div class="ring"><span>68%<small>${t('progress')[2]}</small></span></div>
+                <div>
+                  <div class="progress-list">
+                    <div><span>${t('progress')[3]}</span><strong>24 / 35</strong></div>
+                    <div><span>${t('progress')[4]}</span><strong>18 / 28</strong></div>
+                    <div><span>${t('progress')[5]}</span><strong>36.5 h</strong></div>
+                  </div>
+                  <div class="progress-note">${t('progress')[6]} <b>78%</b> ${t('progress')[7]}</div>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+        <section class="cases">
+          <div class="section-title"><h3>${t('casesTitle')}</h3><button class="link-btn">${currentLang === 'zh' ? '查看全部案例' : 'All cases'} →</button></div>
+          <div class="case-row">
+            ${cases.map((item, i) => `
+              <article class="case-card ${i === 1 ? 'map' : i === 2 ? 'dashboard' : ''}">
+                <span class="pill">${item[0]}</span>
+                <h3>${item[1]}</h3>
+                <p>${item[2]}</p>
+                <button class="small-btn">${t('viewCase')} →</button>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+      `;
+      home.querySelectorAll('[data-go]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.go)));
+    }
+
+    const modules = {
+      path: {
+        kicker: 'Learning Roadmap',
+        title: '学习路径',
+        desc: '按照“认知、表达、生成、优化、接入、部署”的节奏，帮助非计算机专业学生把想法变成可展示的 AI 应用。',
+        type: 'timeline',
+        items: [
+          ['AI应用认知', '理解 AI 应用、产品化流程与典型项目形态。', '学习目标：识别场景价值', '产出：项目机会清单'],
+          ['需求表达', '用自然语言写清楚用户、场景、功能与验收标准。', '学习目标：需求结构化', '产出：产品需求草案'],
+          ['自然语言开发', '使用 ChatGPT、Codex、Trae 等工具生成可运行原型。', '学习目标：提示词协作', '产出：前端原型'],
+          ['迭代优化', '根据错误信息、用户反馈和视觉目标持续修改。', '学习目标：调试与评审', '产出：优化版本'],
+          ['AI能力接入', '理解 API Key、模型能力、数据安全与成本控制。', '学习目标：能力编排', '产出：AI 功能方案'],
+          ['部署与展示', '完成上线、演示文档、双语介绍与产品展示。', '学习目标：产品表达', '产出：演示链接']
+        ]
+      },
+      articles: {
+        kicker: 'Article Tutorials',
+        title: '图文教程',
+        desc: '面向真实学习问题的短教程，保留未来视频、代码包、案例数据下载入口。',
+        type: 'cards',
+        items: [
+          ['如何使用 ChatGPT 设计一个 AI 应用需求', '从想法到功能清单的完整表达模板。', '入门', '非计算机专业学生'],
+          ['如何把应用部署到 GitHub Pages', '一步一步完成静态网站发布和链接分享。', '基础', '课程作业提交'],
+          ['如何复制浏览器报错并交给 AI 修复', '把控制台错误转成有效修复提示词。', '实用', '项目迭代'],
+          ['如何保护 API Key', '理解密钥、环境变量和前后端边界。', '进阶', 'AI 能力接入'],
+          ['如何把中文应用改成中英文双语', '轻量级国际化结构与页面文案管理。', '进阶', '国际学生项目']
+        ]
+      },
+      videos: {
+        kicker: 'Video Courses',
+        title: '视频课程',
+        desc: '课程资源位已预留，可按平台认知、工具认知、自然语言开发、专业应用、部署展示分组扩展。',
+        type: 'cards',
+        items: [
+          ['平台认知：AI 应用产品化总览', '16 min · 虚拟讲师 Luna', '平台认知类', '视频资源位'],
+          ['工具认知：从 ChatGPT 到 Codex', '24 min · 虚拟讲师 Kai', '工具认知类', '视频资源位'],
+          ['自然语言开发：生成一个可用原型', '38 min · 项目实战', '自然语言开发类', '视频资源位'],
+          ['专业应用：HR 场景智能助手', '31 min · 案例拆解', '专业应用类', '视频资源位'],
+          ['部署展示：发布和路演你的产品', '22 min · 展示技巧', '部署与展示类', '视频资源位']
+        ]
+      },
+      prompts: {
+        kicker: 'Prompt Templates',
+        title: '提示词模板',
+        desc: '将高频开发动作整理成可复制的提示词卡片，帮助学生更稳定地与 AI 协作。',
+        type: 'cards',
+        items: [
+          ['从零生成应用', '把角色、场景、模块、视觉风格一次说明清楚。', '复制模板', '预览'],
+          ['页面美化', '指定参考图、色彩、布局、动效和响应式要求。', '复制模板', '预览'],
+          ['新增功能', '描述入口、状态、交互、异常与验收标准。', '复制模板', '预览'],
+          ['数据导入', '把 CSV、表格或示例数据转成页面内容。', '复制模板', '预览'],
+          ['错误修复', '粘贴报错、复现步骤、期望行为，请 AI 定位。', '复制模板', '预览'],
+          ['部署上线', '请求生成发布步骤、检查清单和回滚方案。', '复制模板', '预览']
+        ]
+      },
+      tasks: {
+        kicker: 'Training Missions',
+        title: '实训任务',
+        desc: '用闯关结构承接课程节奏，每个 Level 都对应一个可检查、可展示的产出。',
+        type: 'cards',
+        items: [
+          ['Level 01 · 想法表达', '用 150 字说明目标用户、痛点与解决方案。', '已完成', '开始任务'],
+          ['Level 02 · 需求说明', '写出核心页面、功能列表和验收标准。', '进行中', '继续任务'],
+          ['Level 03 · 生成原型', '用自然语言生成第一个可运行页面。', '待开始', '开始任务'],
+          ['Level 04 · 修改优化', '根据参考图调整布局、颜色和交互。', '待开始', '开始任务'],
+          ['Level 05 · AI增强', '设计一个 AI 问答或分析能力入口。', '待开始', '开始任务'],
+          ['Level 06 · 多语种改造', '完成中英双语文案结构。', '待开始', '开始任务'],
+          ['Level 07 · 部署上线', '发布到可访问链接并完成自测。', '待开始', '开始任务'],
+          ['Level 08 · 产品展示', '准备路演稿、海报和演示流程。', '待开始', '开始任务']
+        ]
+      },
+      cases: {
+        kicker: 'Case Library',
+        title: '案例应用库',
+        desc: '按专业场景组织案例资源，支持后续接入真实案例数据、课程包和模板文件。',
+        type: 'cards',
+        items: [
+          ['智能简历筛选助手', '人力资源管理 · 简历解析、评分、候选人匹配。', 'HR 人力资源', '查看详情'],
+          ['岗位分析智能助手', '工作分析与组织设计 · 岗位说明书和胜任力模型。', '工作分析', '查看详情'],
+          ['跨文化沟通顾问', '跨文化管理 · 沟通建议、风险提醒、话术生成。', '跨文化管理', '查看详情'],
+          ['企业流程改进助手', '企业实践 · 流程诊断、瓶颈分析、优化建议。', '企业实践', '查看详情']
+        ]
+      },
+      showcase: {
+        kicker: 'Student Product Gallery',
+        title: '作品展示',
+        desc: '学院产品库风格的作品广场，预留作品上传入口、演示链接和多语种筛选能力。',
+        type: 'showcase',
+        items: [
+          ['Campus Career Copilot / 校园求职助手', '就业指导课程', 'AI 问答产品', 'Maya / Chen / Luis', 'ChatGPT · HTML · GitHub Pages', '支持中英双语'],
+          ['Eco Cafe Menu AI / 绿色咖啡菜单助手', '商业创新课程', '推荐系统原型', 'Ava / Lin', 'Vibe Coding · JSON', '支持英文'],
+          ['Culture Bridge / 文化桥', '跨文化管理', '对话训练工具', 'Sara / Wang / Nora', 'Codex · LocalStorage', '支持中英法西']
+        ]
+      },
+      intl: {
+        kicker: 'International Student Zone',
+        title: '国际学生',
+        desc: '为国际学生提供英文入口、双语教程、提交指南、FAQ 与多语种作品展示。',
+        type: 'cards',
+        items: [
+          ['English Learning Path', 'A guided path for non-CS students building AI applications.', 'English', 'Start'],
+          ['Bilingual Tutorials', 'Chinese-English tutorials for tool usage and product submission.', 'Bilingual', 'Read'],
+          ['AI Application Examples', 'Examples from HR, business, culture and education scenarios.', 'Cases', 'Explore'],
+          ['Submission Guide', 'How to submit your product link, demo video and project notes.', 'Guide', 'View'],
+          ['FAQ', 'Common questions about tools, language, deployment and grading.', 'Support', 'Open'],
+          ['Multilingual Showcase', 'Student products available in Chinese, English, French and Spanish.', 'Showcase', 'Browse']
+        ]
+      }
+    };
+
+    function renderModule(key) {
+      const container = document.querySelector(`[data-view="${key}"]`);
+      const data = modules[key];
+      if (!data) return;
+
+      const actionText = {
+        articles: '查看教程',
+        videos: '开始学习',
+        prompts: '复制模板',
+        tasks: '开始任务',
+        cases: '查看详情',
+        intl: '打开入口'
+      };
+      const cards = data.items.map((item, index) => {
+        if (data.type === 'timeline') {
+          return `<article class="section-card step-card">
+            <span class="step-index">${index + 1}</span>
+            <h3>${item[0]}</h3>
+            <p>${item[1]}</p>
+            <div class="meta-line"><span>${item[2]}</span><span>${item[3]}</span></div>
+            <button class="small-btn">进入阶段 →</button>
+          </article>`;
+        }
+        if (data.type === 'showcase') {
+          return `<article class="section-card">
+            <span class="pill">${item[1]}</span>
+            <h3>${item[0]}</h3>
+            <p>${item[2]}</p>
+            <div class="meta-line"><span>${item[3]}</span><span>${item[4]}</span><span>${item[5]}</span></div>
+            <button class="small-btn">演示链接 →</button>
+          </article>`;
+        }
+        return `<article class="section-card">
+          <span class="pill">${item[2]}</span>
+          <h3>${item[0]}</h3>
+          <p>${item[1]}</p>
+          <div class="meta-line"><span>${item[3]}</span></div>
+          <button class="small-btn">${actionText[key] || '查看详情'} →</button>
+        </article>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="content-head">
+          <div>
+            <div class="content-kicker">${data.kicker}</div>
+            <h2>${data.title}</h2>
+            <p>${data.desc}</p>
+          </div>
+          ${key === 'showcase' ? '<button class="primary-btn">上传作品 →</button>' : '<button class="primary-btn">继续学习 →</button>'}
+        </div>
+        ${key === 'showcase' ? `
+          <div class="filters">
+            <select><option>按课程筛选</option><option>就业指导课程</option><option>跨文化管理</option></select>
+            <select><option>按项目类型筛选</option><option>AI 问答产品</option><option>推荐系统原型</option></select>
+            <select><option>按语言筛选</option><option>中文</option><option>English</option><option>Français</option></select>
+            <input placeholder="搜索作品名称或团队成员" />
+          </div>
+        ` : ''}
+        <div class="${data.type === 'timeline' ? 'timeline' : `section-grid ${key === 'tasks' || key === 'prompts' || key === 'intl' ? 'three' : key === 'showcase' ? 'three' : ''}`}">${cards}</div>
+        ${key === 'showcase' ? '<div class="upload-drop"><div><strong>作品上传入口位</strong><br>后续可接入表单、封面图、演示视频和审核状态</div></div>' : ''}
+      `;
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => showToast('原型演示：此按钮已预留，后续可接入真实资源与数据。'));
+      });
+    }
+
+    function renderAssistant() {
+      const container = document.querySelector('[data-view="assistant"]');
+      container.innerHTML = `
+        <div class="content-head">
+          <div>
+            <div class="content-kicker">AI Tutor Agent</div>
+            <h2>AI 助手</h2>
+            <p>静态问答智能体入口原型，预留学习问答、提示词生成、项目需求诊断、报错辅助、部署助手和多语种助手能力。</p>
+          </div>
+          <button class="primary-btn">新建对话 →</button>
+        </div>
+        <div class="assistant-layout">
+          <section class="section-card chat-panel">
+            <div class="chat-messages">
+              <div class="bubble ai">你好，我是你的 AI Tutor。你可以把课程作业、报错截图、项目想法或提示词发给我，我会帮你拆成可执行步骤。</div>
+              <div class="bubble me">我不会写代码，想做一个简历筛选助手，应该怎么开始？</div>
+              <div class="bubble ai">可以先写清楚目标用户、输入材料、筛选标准和输出结果。下一步我会帮你生成需求说明和页面原型提示词。</div>
+            </div>
+            <div class="chat-input">
+              <input id="chatInput" placeholder="输入你的问题，例如：帮我优化这个项目需求..." />
+              <button class="small-btn" id="sendChat">发送</button>
+            </div>
+          </section>
+          <aside class="section-grid" style="grid-template-columns:1fr">
+            ${['学习问答', '提示词生成', '项目需求诊断', '报错辅助', '部署助手', '多语种助手', '作品优化助手'].map(x => `
+              <article class="section-card" style="min-height:88px;padding:17px 18px">
+                <h3 style="font-size:19px">${x}</h3>
+                <p style="margin:0">能力入口已预留，可接入真实智能体工作流。</p>
+              </article>
+            `).join('')}
+          </aside>
+        </div>
+      `;
+      container.querySelector('#sendChat').addEventListener('click', () => {
+        const input = container.querySelector('#chatInput');
+        showToast(input.value ? '已收到你的问题，真实版本将接入 AI 回复。' : '请先输入一个问题。');
+        input.value = '';
+      });
+    }
+
+    function renderAll() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      renderNav();
+      renderHome();
+      Object.keys(modules).forEach(renderModule);
+      renderAssistant();
+      document.querySelectorAll('.lang-switch button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    function switchView(key) {
+      currentView = key;
+      document.querySelectorAll('.view').forEach(view => {
+        view.classList.toggle('active', view.dataset.view === key);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === key);
+      });
+      document.querySelector('.main-frame').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showToast(message) {
+      const toast = document.querySelector('#toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    document.querySelectorAll('.lang-switch button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.dataset.lang;
+        renderAll();
+        switchView(currentView);
+        showToast(currentLang === 'zh' ? '语言已切换' : 'Language switched');
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
